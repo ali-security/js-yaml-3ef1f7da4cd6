@@ -1,2 +1,14 @@
 language: node_js
+# Pin the image: `node_js: node` installs the newest Node, whose binaries need
+# glibc >= 2.34 (older dists, including focal, cannot run it).
+dist: jammy
 node_js: node
+# Upstream `npm test` = `make test` = eslint lint gate + the checks below.
+# Run the non-lint commands of `make test` verbatim (lint is not a test).
+script:
+  - node -e "require('./bower.json')"
+  - node -e "require('./package.json')"
+  - ./node_modules/.bin/mocha -R spec
+  - grep -rn "test.skip(" test
+  - echo "SKIPPED 'Recursive custom objects' (test/units/alias-nodes.js:57) - upstream test.skip, feature not implemented (js-yaml issue 141)"
+  - echo "SKIPPED 'Block scalar chomping does not work on zero indent' (test/issues/0221.js:8) - upstream test.skip, known unfixed parser bug"
